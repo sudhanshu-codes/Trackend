@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trackend</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          background: #f5f5f0;
+          color: #1c1c1e;
+          min-height: 100vh;
+        }
+
+        /* LANDING */
+        #landing {
+          position: fixed; inset: 0; z-index: 999;
+          background: #1c1c1e;
+          display: flex; align-items: center; justify-content: center;
+          transition: transform 0.85s cubic-bezier(0.77,0,0.18,1);
+        }
+        #landing.gone { transform: translateY(-100%); }
+
+        .land-box { text-align: center; padding: 32px; }
+
+        .land-tag {
+          display: inline-block;
+          font-size: 12px; font-weight: 600; letter-spacing: 2px;
+          text-transform: uppercase; color: rgba(255,255,255,0.4);
+          margin-bottom: 28px;
+        }
+
+        .land-title {
+          font-size: clamp(64px, 11vw, 108px);
+          font-weight: 800; letter-spacing: -3px; line-height: 0.95;
+          color: #fff; margin-bottom: 28px;
+        }
+        .land-title .hi { color: #5b8def; }
+
+        .land-desc {
+          font-size: 17px; color: rgba(255,255,255,0.5);
+          line-height: 1.75; max-width: 400px; margin: 0 auto 44px;
+        }
+
+        .land-btn {
+          display: inline-flex; align-items: center; gap: 10px;
+          padding: 15px 36px; border-radius: 50px;
+          background: #5b8def; color: #fff; border: none;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 15px; font-weight: 700; cursor: pointer;
+          transition: background 0.2s, transform 0.2s;
+        }
+        .land-btn:hover { background: #4a7de0; transform: translateY(-2px); }
+
+        .land-chips {
+          display: flex; gap: 12px; justify-content: center;
+          flex-wrap: wrap; margin-top: 44px;
+        }
+        .land-chip {
+          padding: 7px 16px; border-radius: 50px;
+          border: 1px solid rgba(255,255,255,0.1);
+          font-size: 13px; color: rgba(255,255,255,0.35); font-weight: 500;
+        }
+
+        /* APP */
+        #app { opacity: 0; transition: opacity 0.5s ease 0.45s; min-height: 100vh; display: flex; flex-direction: column; }
+        #app.show { opacity: 1; }
+
+        /* header */
+        .hdr {
+          background: #fff; border-bottom: 1px solid #e8e8e8;
+          height: 62px; display: flex; align-items: center;
+          justify-content: space-between; padding: 0 40px;
+          position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+        .logo span { color: #5b8def; }
+        .hdr-badge {
+          display: flex; align-items: center; gap: 7px;
+          font-size: 13px; font-weight: 600; color: #aaa;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: blink 2s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* main layout */
+        .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 24px; display: grid; grid-template-columns: 1fr 340px; gap: 22px; flex: 1; }
+
+        /* stats */
+        .stats { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+
+        .stat {
+          background: #fff; border-radius: 18px;
+          border: 1px solid #ebebeb; padding: 22px 24px;
+          display: flex; align-items: center; gap: 16px;
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.07); }
+        .stat-ico { font-size: 24px; }
+        .stat-lbl { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #bbb; margin-bottom: 4px; }
+        .stat-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+
+        /* card */
+        .card { background: #fff; border-radius: 20px; border: 1px solid #ebebeb; padding: 26px; }
+        .card-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .card-title { font-size: 16px; font-weight: 700; }
+        .pill { font-size: 12px; font-weight: 600; background: #f3f3f3; color: #888; padding: 4px 12px; border-radius: 50px; }
+
+        /* subject list */
+        .list { display: flex; flex-direction: column; gap: 12px; }
+
+        .subj {
+          border: 1px solid #f0f0f0; border-radius: 14px;
+          padding: 16px 18px; background: #fafafa;
+          transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+          animation: up 0.2s ease;
+        }
+        .subj:hover { background: #fff; border-color: #ddd; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+        @keyframes up { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+        .subj-r1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .subj-name { font-size: 14px; font-weight: 700; }
+        .subj-pct { font-size: 17px; font-weight: 800; }
+
+        .bar { height: 6px; background: #f0f0f0; border-radius: 50px; overflow: hidden; margin-bottom: 10px; }
+        .bar-fill { height: 100%; border-radius: 50px; transition: width 0.5s ease; }
+
+        .subj-r2 { display: flex; align-items: center; justify-content: space-between; }
+        .subj-info { display: flex; align-items: center; gap: 8px; }
+        .tag { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .safe { background: #dcfce7; color: #166534; }
+        .warn { background: #fee2e2; color: #991b1b; }
+        .mid  { background: #fef9c3; color: #854d0e; }
+        .meta { font-size: 12px; color: #bbb; font-weight: 500; }
+
+        .actions { display: flex; gap: 7px; }
+        .bp, .ba, .bd {
+          border: none; border-radius: 8px; cursor: pointer;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 12px;
+          transition: all 0.15s;
+        }
+        .bp { padding: 6px 13px; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .bp:hover { background: #bbf7d0; }
+        .ba { padding: 6px 13px; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .ba:hover { background: #fecaca; }
+        .bd { width: 30px; height: 30px; background: #fff; border: 1px solid #eee; color: #ccc; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+        .bd:hover { background: #fee2e2; border-color: #fecaca; color: #ef4444; }
+
+        .empty { text-align: center; padding: 56px 20px; color: #ccc; }
+        .empty-icon { font-size: 42px; margin-bottom: 12px; }
+        .empty p { font-size: 14px; line-height: 2; }
+
+        /* form */
+        .form-card { background: #fff; border-radius: 20px; border: 1px solid #ebebeb; padding: 26px; align-self: start; position: sticky; top: 82px; }
+        .form-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+        .flbl { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #aaa; margin-bottom: 7px; }
+        .finp {
+          width: 100%; padding: 11px 14px; border-radius: 10px;
+          border: 1.5px solid #e8e8e8; background: #fafafa;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 500;
+          color: #1c1c1e; outline: none; margin-bottom: 14px;
+          transition: border-color 0.2s, background 0.2s;
+        }
+        .finp::placeholder { color: #ccc; }
+        .finp:focus { border-color: #5b8def; background: #fff; box-shadow: 0 0 0 3px rgba(91,141,239,0.08); }
+
+        .fadd {
+          width: 100%; padding: 13px; border: none; border-radius: 12px;
+          background: #5b8def; color: #fff;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700;
+          cursor: pointer; transition: background 0.2s, transform 0.15s;
+        }
+        .fadd:hover { background: #4a7de0; transform: translateY(-1px); }
+
+        .tip {
+          margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+          background: #fffbeb; border: 1px solid #fde68a;
+          font-size: 13px; color: #92400e; line-height: 1.65; font-weight: 500;
+        }
+
+        /* footer */
+        footer {
+          border-top: 1px solid #e8e8e8; padding: 22px 40px;
+          display: flex; align-items: center; justify-content: space-between;
+          background: #fff;
+        }
+        .ft-logo { font-size: 15px; font-weight: 800; }
+        .ft-logo span { color: #5b8def; }
+        .ft-mid { font-size: 13px; color: #bbb; font-weight: 500; }
+        .ft-tags { display: flex; gap: 8px; }
+        .ft-tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: #f3f3f3; color: #888; }
+    </style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+    <div class="land-box">
+        <div class="land-tag">Attendance Tracker</div>
+        <h1 class="land-title">TRACK<span class="hi">END</span></h1>
+        <p class="land-desc">Track your attendance per subject. Get warned before you fall below 75%.</p>
+        <button class="land-btn" onclick="launch()">Start Tracking →</button>
+        <div class="land-chips">
+            <div class="land-chip">📚 Per Subject</div>
+            <div class="land-chip">📊 Live %</div>
+            <div class="land-chip">⚠️ 75% Warning</div>
+        </div>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+    <header class="hdr">
+        <div class="logo">Track<span>end</span></div>
+        <div class="hdr-badge"><div class="dot"></div> Live</div>
+    </header>
+
+    <div class="wrap">
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-ico">📚</div>
+                <div><div class="stat-lbl">Subjects</div><div class="stat-val" id="sS">0</div></div>
+            </div>
+            <div class="stat">
+                <div class="stat-ico">📊</div>
+                <div><div class="stat-lbl">Overall</div><div class="stat-val" id="sO">0%</div></div>
+            </div>
+            <div class="stat">
+                <div class="stat-ico">⚠️</div>
+                <div><div class="stat-lbl">At Risk</div><div class="stat-val" id="sR" style="color:#ef4444">0</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-hdr">
+                <div class="card-title">My Subjects</div>
+                <div class="pill" id="chip">0 subjects</div>
+            </div>
+            <div class="list" id="list">
+                <div class="empty"><div class="empty-icon">📖</div><p>No subjects yet.<br>Add one to get started →</p></div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-title">Add Subject</div>
+            <label class="flbl">Subject Name</label>
+            <input class="finp" id="inp" type="text" placeholder="e.g. Machine Learning" onkeydown="if(event.key==='Enter')add()" />
+            <button class="fadd" onclick="add()">+ Add Subject</button>
+            <div class="tip">💡 <strong>75% Rule:</strong> Fall below 75% and you may be barred from exams. Trackend flags at-risk subjects so you never get surprised.</div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="ft-logo">track<span>end</span></div>
+        <div class="ft-mid">Built by <strong>Sudhanshu</strong> · Attendance Tracker</div>
+        <div class="ft-tags">
+            <div class="ft-tag">Java</div>
+            <div class="ft-tag">Spring Boot</div>
+            <div class="ft-tag">MySQL</div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    const API = 'http://localhost:8080/api/subjects';
+
+    function launch() {
+      document.getElementById('landing').classList.add('gone');
+      document.getElementById('app').classList.add('show');
+      load();
+    }
+
+    async function load() {
+      const r = await fetch(API);
+      const data = await r.json();
+      render(data); updateStats(data);
+    }
+
+    function render(list) {
+      const el = document.getElementById('list');
+      document.getElementById('chip').textContent = `${list.length} subject${list.length!==1?'s':''}`;
+      if (!list.length) {
+        el.innerHTML = `<div class="empty"><div class="empty-icon">📖</div><p>No subjects yet.<br>Add one to get started →</p></div>`;
+        return;
+      }
+      el.innerHTML = list.map(s => {
+        const p = s.attendancePercentage, pf = p.toFixed(1);
+        const color = p>=75?'#22c55e':p>=60?'#f59e0b':'#ef4444';
+        const tag = p>=75?`<span class="tag safe">✓ Safe</span>`:p>=60?`<span class="tag mid">⚡ Caution</span>`:`<span class="tag warn">⚠ At Risk</span>`;
+        return `<div class="subj">
+          <div class="subj-r1">
+            <div class="subj-name">${s.name}</div>
+            <div class="subj-pct" style="color:${color}">${pf}%</div>
+          </div>
+          <div class="bar"><div class="bar-fill" style="width:${Math.min(p,100)}%;background:${color}"></div></div>
+          <div class="subj-r2">
+            <div class="subj-info">${tag}<span class="meta">${s.attendedClasses}/${s.totalClasses} classes</span></div>
+            <div class="actions">
+              <button class="bp" onclick="present(${s.id})">✓ Present</button>
+              <button class="ba" onclick="absent(${s.id})">✗ Absent</button>
+              <button class="bd" onclick="del(${s.id})">✕</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateStats(list) {
+      document.getElementById('sS').textContent = list.length;
+      const tc = list.reduce((a,x)=>a+x.totalClasses,0);
+      const ta = list.reduce((a,x)=>a+x.attendedClasses,0);
+      document.getElementById('sO').textContent = tc?(ta/tc*100).toFixed(1)+'%':'0%';
+      document.getElementById('sR').textContent = list.filter(x=>x.attendancePercentage<75).length;
+    }
+
+    async function add() {
+      const n = document.getElementById('inp').value.trim();
+      if (!n) { alert('Enter a subject name!'); return; }
+      await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,totalClasses:0,attendedClasses:0})});
+      document.getElementById('inp').value = '';
+      load();
+    }
+    async function present(id) { await fetch(`${API}/${id}/present`,{method:'PUT'}); load(); }
+    async function absent(id)  { await fetch(`${API}/${id}/absent`,{method:'PUT'}); load(); }
+    async function del(id)     { await fetch(`${API}/${id}`,{method:'DELETE'}); load(); }
+</script>
+</body>
+</html>
